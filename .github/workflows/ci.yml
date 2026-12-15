@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest] # macOS runners were repeatedly unavailable; tested locally
         node: [20, 22]
     steps:
       - uses: actions/checkout@v4
