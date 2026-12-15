@@ -1,6 +1,6 @@
 {
   "name": "@aglx/design",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "A design review loop for coding agents: your agent sketches UI variants, you pick on a local canvas (MCP server)",
   "type": "module",
   "bin": {
