@@ -4,6 +4,10 @@ All notable changes to AGLX Design are documented here. The project follows [Sem
 
 ## Unreleased
 
+### Changed
+- README "How it works" diagram is now an image, so it renders on npmjs.com as well as GitHub.
+- npm package description and keywords, so the package can be found in npm search.
+
 ## 0.3.1 — first public release
 
 ### Added

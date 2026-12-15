@@ -44,21 +44,10 @@ The MCP server works without the skill: it gives the agent the basics when it co
 
 ## How it works
 
-```mermaid
-sequenceDiagram
-    participant A as Agent
-    participant M as aglx-design (MCP)
-    participant C as Canvas (browser)
-    participant You
-    A->>M: use_design_project(cwd)
-    A->>M: create_design_artifact × N (same set)
-    M-->>C: live update
-    You->>C: Pick / Approve / Reject / Note
-    C-->>M: judgment
-    A->>M: await_judgment
-    M-->>A: { choice: "pick", … }
-    A->>A: refine the chosen direction
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.png">
+  <img alt="Sequence: the agent binds to the project and creates variants through the aglx-design MCP server; the canvas updates live; you pick, approve, reject, or note; the judgment returns to the agent through await_judgment, and the agent refines the chosen direction" src="docs/images/how-it-works-light.png" width="720">
+</picture>
 
 - **Design artifacts** are self-contained HTML pages: disposable sketches, not your production app.
 - **Deliverables** are the things you're designing in a project: a landing hero, a sign-up flow, a settings screen. Several can be in progress at once.

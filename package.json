@@ -1,7 +1,7 @@
 {
   "name": "@aglx/design",
   "version": "0.3.1",
-  "description": "Agent-agnostic UI/UX design harness — per-project canvas, MCP taste loop",
+  "description": "A design review loop for coding agents: your agent sketches UI variants, you pick on a local canvas (MCP server)",
   "type": "module",
   "bin": {
     "aglx-design": "dist/cli.js"
@@ -45,5 +45,22 @@
     "skills",
     "GLOSSARY.md",
     "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-agents",
+    "coding-agent",
+    "claude-code",
+    "cursor",
+    "codex",
+    "design",
+    "ui-design",
+    "ux",
+    "design-review",
+    "prototyping",
+    "variants",
+    "canvas"
   ]
 }
