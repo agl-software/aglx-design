@@ -4,7 +4,7 @@ All notable changes to AGLX Design are documented here. The project follows [Sem
 
 ## Unreleased
 
-## 0.3.0 — first public release
+## 0.3.1 — first public release
 
 ### Added
 - **Taste loop over MCP:** agents create disposable HTML design artifacts, the builder judges them on a per-project browser canvas (Pick, Approve, Reject, Note, or a custom payload via `window.aglx.judge()`), and the agent continues from that judgment.

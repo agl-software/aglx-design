@@ -1,10 +1,10 @@
 {
   "name": "@aglx/design",
-  "version": "0.2.0",
-  "description": "Agent-agnostic UI/UX design harness \u2014 per-project canvas, MCP taste loop",
+  "version": "0.3.1",
+  "description": "Agent-agnostic UI/UX design harness — per-project canvas, MCP taste loop",
   "type": "module",
   "bin": {
-    "aglx-design": "./dist/cli.js"
+    "aglx-design": "dist/cli.js"
   },
   "scripts": {
     "build": "tsc && cp src/canvas.html dist/canvas.html",

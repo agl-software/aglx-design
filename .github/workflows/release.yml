@@ -1,5 +1,5 @@
 # Publishes to npm when a version tag is pushed:
-#   npm version 0.3.0 && git push --follow-tags
+#   npm version patch -m "release: v%s" && git push --follow-tags
 # Uses npm trusted publishing (OIDC) — no NPM_TOKEN secret. One-time setup on
 # npmjs.com: @aglx/design → Settings → Trusted publishing → GitHub Actions,
 # repo agl-software/aglx-design, workflow release.yml.
@@ -28,7 +28,14 @@ jobs:
       - run: npm test
       - name: Check tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm publish --provenance --access public
+      - name: Publish (skipped if this version is already on npm)
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ -n "$(npm view "@aglx/design@$VERSION" version 2>/dev/null)" ]; then
+            echo "@aglx/design@$VERSION is already on npm; skipping publish."
+          else
+            npm publish --provenance --access public
+          fi
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

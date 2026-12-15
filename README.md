@@ -131,7 +131,7 @@ Use stdio transport with command `npx` and arguments `-y @aglx/design mcp`.
 
 Then install the skill for every agent at once: `npx skills add agl-software/aglx-design -g`.
 
-**Tip:** pin a version (`@aglx/design@0.3.0`) if you don't want updates to arrive automatically.
+**Tip:** pin a version (`@aglx/design@0.3.1`) if you don't want updates to arrive automatically.
 
 ## Features
 
