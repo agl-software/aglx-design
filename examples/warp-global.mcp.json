@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "aglx-design": {
+      "command": "npx",
+      "args": [
+        "tsx",
+        "/path/to/aglx-design/src/cli.ts",
+        "mcp"
+      ]
+    }
+  }
+}

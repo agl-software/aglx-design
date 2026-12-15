@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AGLX Design</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0f1115;
+        --panel: #171a21;
+        --border: #2a2f3a;
+        --text: #e8eaed;
+        --muted: #9aa3b2;
+        --accent: #6ee7b7;
+        --danger: #f87171;
+        --card: #12151c;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #eef0f3;
+          --panel: #ffffff;
+          --border: #d8dde6;
+          --text: #12141a;
+          --muted: #5c6575;
+          --accent: #0f766e;
+          --danger: #b91c1c;
+          --card: #f7f8fa;
+        }
+      }
+*, *::before, *::after { box-sizing: border-box; }
+      html {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100%;
+        max-height: 100dvh;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+      }
+aside.rail {
+        border-right: 1px solid var(--border);
+        background: var(--panel);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        height: 100%;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+      .rail-top {
+        flex: 0 0 auto;
+      }
+      header {
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      header h1 { margin: 0; font-size: 15px; letter-spacing: 0.02em; }
+      header p { margin: 6px 0 0; color: var(--muted); font-size: 12px; word-break: break-all; }
+.hint {
+        margin: 0;
+        padding: 10px 16px 8px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      .rail-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .rail-tools .rail-tools-label {
+        flex: 1;
+        min-width: 0;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .rail-tools button {
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 5px 9px;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .rail-tools button:hover {
+        background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+      }
+      .rail-tools button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      /* Collapsed: keep name row only — denser scan list */
+      .deliverable.collapsed .deliverable-head {
+        padding-bottom: 10px;
+      }
+      .deliverable.collapsed .deliverable-sub {
+        display: none;
+      }
+      /*
+        Critical: flex-basis 0 so the list is height-bounded and scrolls.
+        Children must NOT shrink (default flex-shrink:1) or cards clip variants
+        under overflow:hidden instead of extending the scroll height.
+      */
+      #list {
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 10px 12px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        scrollbar-gutter: stable;
+      }
+      #list > * {
+        flex: 0 0 auto;
+        min-height: min-content;
+        max-height: none;
+      }
+      .rail-section {
+        font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--muted); padding: 0 4px 2px;
+      }
+.deliverable {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+        overflow: visible;
+        flex: 0 0 auto;
+        min-height: min-content;
+      }
+/* Deliverable stack: dropdown through step-1 variants, then next steps along the picked path */
+      .page-stack {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+        overflow: hidden;
+        flex: 0 0 auto;
+      }
+      .page-stack.active-set {
+        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+      .page-stack-head { padding: 12px 12px 8px; border-bottom: 1px solid var(--border); }
+      .page-stack-kicker {
+        display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+        font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+      }
+      .page-stack-kicker .pill {
+        display: inline-flex; border-radius: 999px; padding: 1px 7px;
+        background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text);
+      }
+      .page-stack-name { font-weight: 700; font-size: 14px; line-height: 1.25; }
+      .page-stack-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+      .picker { display: flex; flex-direction: column; gap: 6px; }
+      .picker-label {
+        font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+        display: flex; justify-content: space-between; gap: 8px; align-items: center;
+      }
+      .picker-label .pos { font-variant-numeric: tabular-nums; color: var(--text); letter-spacing: 0; text-transform: none; font-weight: 650; }
+      .picker-row { display: flex; gap: 6px; align-items: center; }
+      .picker-row select {
+        flex: 1; min-width: 0; appearance: none; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+        border-radius: 8px; padding: 8px 28px 8px 10px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+        background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+        background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+        background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+      }
+      .picker-row button.nav {
+        border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px;
+        width: 32px; height: 34px; cursor: pointer; font-weight: 700; flex: 0 0 auto;
+      }
+      .picker-row button.nav:disabled { opacity: 0.35; cursor: not-allowed; }
+      .gate {
+        font-size: 11px; line-height: 1.35; color: var(--muted); padding: 8px 10px; border-radius: 8px;
+        background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px dashed var(--border);
+      }
+      .gate.ok {
+        border-style: solid; border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+        background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text);
+      }
+      .gate strong { color: var(--text); }
+      .page-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      .page-actions button {
+        border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px;
+        padding: 7px 10px; cursor: pointer; font-size: 12px; font-weight: 650;
+      }
+      .page-actions button.primary { background: var(--accent); color: #04110c; border-color: transparent; }
+      .page-actions button.danger { color: var(--danger); }
+      .subpage-block { margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+      .subpage-block-title { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+      .subpage-card {
+        border: 1px dashed color-mix(in srgb, var(--accent) 30%, var(--border)); border-radius: 10px;
+        padding: 8px 10px 10px; background: color-mix(in srgb, var(--panel) 70%, var(--card));
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .subpage-card h4 { margin: 0; font-size: 12.5px; font-weight: 700; }
+      .locked-badge {
+        display: inline-flex; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+        border-radius: 999px; padding: 2px 7px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text);
+      }
+.deliverable.active-set {
+        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+      .deliverable-head {
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        padding: 12px 12px 10px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+        align-items: start;
+      }
+      .deliverable-head:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+      .deliverable-kicker {
+        grid-column: 1 / -1;
+        display: flex; align-items: center; gap: 6px;
+        font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+        color: var(--accent);
+      }
+      .deliverable-kicker .pill {
+        display: inline-flex; align-items: center;
+        border-radius: 999px; padding: 1px 7px;
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--text); letter-spacing: 0.04em;
+      }
+      .deliverable-name {
+        font-weight: 700; font-size: 13px; line-height: 1.25;
+        grid-column: 1;
+      }
+      .deliverable-count {
+        grid-column: 2; grid-row: 2;
+        font-size: 11px; font-weight: 650; color: var(--muted);
+        white-space: nowrap; padding-top: 1px;
+      }
+      .deliverable-sub {
+        grid-column: 1 / -1;
+        font-size: 11px; color: var(--muted); line-height: 1.3;
+      }
+.variant-tree {
+        border-top: 1px solid var(--border);
+        padding: 6px 8px 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        background: color-mix(in srgb, var(--panel) 65%, var(--card));
+        overflow: visible;
+        flex: 0 0 auto;
+        min-height: min-content;
+      }
+      .deliverable.collapsed .variant-tree {
+        display: none;
+      }
+      .variant-row {
+        display: grid;
+        grid-template-columns: 14px 1fr;
+        gap: 8px;
+        align-items: stretch;
+      }
+      .variant-gutter {
+        position: relative;
+        width: 14px;
+      }
+      .variant-gutter::before {
+        content: "";
+        position: absolute;
+        left: 5px; top: 0; bottom: 0;
+        width: 1px;
+        background: var(--border);
+      }
+      .variant-row:first-child .variant-gutter::before { top: 12px; }
+      .variant-row:last-child .variant-gutter::before { bottom: calc(100% - 14px); }
+      .variant-row:only-child .variant-gutter::before { display: none; }
+      .variant-gutter::after {
+        content: "";
+        position: absolute;
+        left: 5px; top: 14px;
+        width: 8px; height: 1px;
+        background: var(--border);
+      }
+      .variant-dot {
+        position: absolute;
+        left: 2px; top: 10px;
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--border);
+        border: 1.5px solid var(--panel);
+        z-index: 1;
+      }
+      .variant-row.active .variant-dot {
+        background: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 40%, var(--panel));
+      }
+      .item {
+        width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+        color: inherit; border-radius: 8px; padding: 8px 10px; cursor: pointer;
+      }
+      .item:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+      .item.active {
+        border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+      .item .title { font-weight: 600; font-size: 12.5px; }
+      .item .meta { color: var(--muted); font-size: 10.5px; margin-top: 3px; line-height: 1.3; }
+      .item .index {
+        display: inline-block; min-width: 1.4em; color: var(--muted); font-variant-numeric: tabular-nums;
+        font-weight: 650; font-size: 10px; margin-right: 4px;
+      }
+main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      .toolbar {
+        display: flex; gap: 8px; align-items: center; padding: 10px 14px;
+        border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap;
+      }
+      .toolbar .spacer { flex: 1; }
+      .mode-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+      .mode-toggle button { border: 0; background: transparent; color: var(--muted); padding: 7px 12px; cursor: pointer; font-weight: 600; }
+      .mode-toggle button.active { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+      button.action {
+        border: 1px solid var(--border); background: var(--bg); color: var(--text);
+        border-radius: 8px; padding: 8px 12px; cursor: pointer; font-weight: 600;
+      }
+      button.action.primary { background: var(--accent); color: #04110c; border-color: transparent; }
+      button.action.danger { color: var(--danger); }
+      button.action:disabled { opacity: 0.45; cursor: not-allowed; }
+#stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #frame {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        border: 0;
+        background: white;
+        display: none;
+      }
+      #board {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 16px;
+        display: none;
+        scrollbar-gutter: stable;
+      }
+.board-set {
+        margin-bottom: 28px;
+        padding: 12px 12px 14px;
+        border-radius: 16px;
+        border: 1px solid transparent;
+        background: transparent;
+        transition:
+          background-color 180ms ease,
+          border-color 180ms ease,
+          box-shadow 180ms ease,
+          opacity 180ms ease;
+      }
+      /* Soft group focus — sits under tile.selected, never competes with it */
+      .board-set.is-active {
+        border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+        background: color-mix(in srgb, var(--accent) 7%, transparent);
+        box-shadow:
+          inset 3px 0 0 color-mix(in srgb, var(--accent) 70%, transparent),
+          0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent);
+      }
+      .board-set.is-active h2 {
+        color: var(--text);
+      }
+      .board-set.is-active .set-meta {
+        color: color-mix(in srgb, var(--accent) 55%, var(--muted));
+      }
+      /* When a deliverable is active, quiet the rest of the board slightly */
+      #board.has-active-set .board-set:not(.is-active) {
+        opacity: 0.62;
+      }
+      #board.has-active-set .board-set:not(.is-active):hover {
+        opacity: 0.88;
+      }
+      /* One-shot attention pulse when the rail changes deliverable */
+      .board-set.pulse-attention {
+        animation: board-set-pulse 900ms ease-out 1;
+      }
+      @keyframes board-set-pulse {
+        0% {
+          background: color-mix(in srgb, var(--accent) 16%, transparent);
+          box-shadow:
+            inset 3px 0 0 var(--accent),
+            0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+        }
+        100% {
+          background: color-mix(in srgb, var(--accent) 7%, transparent);
+          box-shadow:
+            inset 3px 0 0 color-mix(in srgb, var(--accent) 70%, transparent),
+            0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .board-set,
+        .board-set.pulse-attention {
+          animation: none;
+          transition: none;
+        }
+      }
+      .board-set h2 { margin: 0 0 12px; font-size: 15px; font-weight: 650; }
+      .board-set .set-meta { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 8px; }
+      .board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+      .tile {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+        overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+        position: relative;
+        z-index: 0;
+      }
+      .tile.selected {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+        z-index: 1;
+      }
+      .tile-head {
+        display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+        border-bottom: 1px solid var(--border); background: var(--card);
+      }
+      .tile-head .tile-title {
+        font-weight: 650; font-size: 13px; flex: 1; min-width: 0;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .tile-actions {
+        display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+        padding: 8px 10px 10px;
+        border-top: 1px solid var(--border);
+        background: var(--card);
+      }
+      .tile-actions .grow { flex: 1; min-width: 4px; }
+      .tile-actions button, .focus-actions button {
+        border: 1px solid var(--border); background: var(--bg); color: var(--text);
+        border-radius: 7px; padding: 6px 10px; cursor: pointer; font-size: 12px; font-weight: 650;
+      }
+      .tile-actions button.pick, .focus-actions button.pick,
+      .tile-actions button.approve, .focus-actions button.approve {
+        background: var(--accent); color: #04110c; border-color: transparent;
+      }
+      .tile-actions button.danger, .focus-actions button.danger { color: var(--danger); }
+.tile-preview { position: relative; height: 240px; background: #111; overflow: hidden; cursor: pointer; }
+      .tile-preview.preview-deferred::after {
+        content: "Hover or click to load preview";
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        color: #bbb; font-size: 12px; font-weight: 650; background: rgba(0,0,0,0.35);
+        pointer-events: none;
+      }
+      .toolbar .focus-actions { display: none; align-items: center; gap: 8px; flex-wrap: wrap; }
+      body.mode-focus .toolbar .focus-actions { display: inline-flex; }
+      body.mode-board .toolbar .focus-actions { display: none; }
+      .focus-target {
+        font-size: 12px; color: var(--muted); max-width: 36ch;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      body.mode-board .focus-target { display: none; }
+
+      .judgment-badge {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+        text-transform: uppercase; border-radius: 999px;
+        padding: 2px 8px; border: 1px solid var(--border);
+        color: var(--muted); background: var(--bg);
+      }
+      .judgment-badge.pick, .judgment-badge.approve {
+        color: #04110c; background: var(--accent); border-color: transparent;
+      }
+      .judgment-badge.reject {
+        color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+        background: color-mix(in srgb, var(--danger) 12%, transparent);
+      }
+      .judgment-badge.note {
+        color: var(--text);
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+      }
+      .tile.has-pick { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
+      .tile.has-reject { opacity: 0.72; }
+.collapse-btn {
+        border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+        border-radius: 6px; padding: 2px 7px; cursor: pointer; font-size: 11px; font-weight: 650;
+      }
+      button#back-board {
+        display: none;
+      }
+      body.mode-focus button#back-board { display: inline-flex; }
+
+      .tile-preview iframe {
+        position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0;
+        transform-origin: top left; pointer-events: none; background: white;
+      }
+      .empty { margin: auto; color: var(--muted); text-align: center; padding: 24px; }
+      #status { font-size: 12px; color: var(--muted); }
+      #current-title { max-width: 42ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+<aside class="rail">
+      <div class="rail-top">
+        <header>
+          <h1>AGLX Design</h1>
+          <p id="project">…</p>
+        </header>
+<p class="hint">
+          Each deliverable is something you're designing, like a sign-up flow. Pick a variant for each step; later steps build on your pick.
+        </p>
+        <div class="rail-tools" role="group" aria-label="Deliverable list controls">
+          <span class="rail-tools-label">Deliverables</span>
+          <button type="button" id="collapse-all" title="Hide variants; keep deliverable names">Collapse all</button>
+          <button type="button" id="expand-all" title="Show every variant under each deliverable">Expand all</button>
+        </div>
+      </div>
+      <div id="list" role="navigation" aria-label="Deliverables"></div>
+    </aside>
+    <main>
+      <div class="toolbar">
+        <div class="mode-toggle" role="group" aria-label="View mode">
+          <button type="button" id="mode-board" class="active">Board</button>
+          <button type="button" id="mode-focus">Focus</button>
+        </div>
+        <button class="action" type="button" id="back-board">← Board</button>
+        <strong id="current-title">No artifact</strong>
+        <span class="focus-target" id="focus-target"></span>
+        <span class="spacer"></span>
+        <span id="status">connecting…</span>
+        <div class="focus-actions" id="focus-actions">
+          <button class="action danger" type="button" id="reject" disabled>Reject</button>
+          <button class="action" type="button" id="note" disabled>Note…</button>
+          <button class="action primary" type="button" id="approve" disabled>Approve</button>
+        </div>
+      </div>
+      <div id="stage">
+        <div id="board"></div>
+        <iframe id="frame" title="Design artifact" sandbox="allow-scripts allow-forms"></iframe>
+        <div class="empty" id="empty">No design artifacts yet. When an agent creates variants they appear here as deliverables.</div>
+      </div>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const token = params.get("token") || "";
+      const sessionOverride = params.get("session") || "";
+
+      const els = {
+        project: document.getElementById("project"),
+        list: document.getElementById("list"),
+        frame: document.getElementById("frame"),
+        board: document.getElementById("board"),
+        empty: document.getElementById("empty"),
+        title: document.getElementById("current-title"),
+        status: document.getElementById("status"),
+        approve: document.getElementById("approve"),
+        reject: document.getElementById("reject"),
+        note: document.getElementById("note"),
+        modeBoard: document.getElementById("mode-board"),
+        modeFocus: document.getElementById("mode-focus"),
+        focusTarget: document.getElementById("focus-target"),
+        focusActions: document.getElementById("focus-actions"),
+backBoard: document.getElementById("back-board"),
+        collapseAll: document.getElementById("collapse-all"),
+        expandAll: document.getElementById("expand-all"),
+      };
+
+let artifacts = [];
+      let selectedId = null;
+      let selectedSet = null; // deliverable / set name currently in focus
+      let mode = "board";
+const collapsedSets = new Set();
+      // Variant ids whose next steps are forced open (others only open when selected).
+      const expandedFollowups = new Set();
+      // Remember scroll so Focus ↔ Board and list re-renders don't dump you at the top.
+      const scrollMemory = { list: 0, board: 0 };
+
+      function saveScroll() {
+        if (els.list) scrollMemory.list = els.list.scrollTop;
+        if (els.board && mode === "board") scrollMemory.board = els.board.scrollTop;
+      }
+
+      function restoreListScroll(opts) {
+        const preferSelected = !!(opts && opts.preferSelected);
+        requestAnimationFrame(() => {
+          if (!els.list) return;
+          els.list.scrollTop = scrollMemory.list;
+          if (preferSelected && selectedId) {
+            const active = els.list.querySelector('.variant-row.active, .item.active');
+            if (active && typeof active.scrollIntoView === "function") {
+              active.scrollIntoView({ block: "nearest", inline: "nearest" });
+              scrollMemory.list = els.list.scrollTop;
+            }
+          }
+        });
+      }
+
+      function restoreBoardScroll(opts) {
+        const preferSelected = !!(opts && opts.preferSelected);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!els.board || mode !== "board") return;
+            els.board.scrollTop = scrollMemory.board;
+            if (preferSelected && selectedId) {
+              const tile = els.board.querySelector('.tile[data-id="' + selectedId + '"]');
+              if (tile && typeof tile.scrollIntoView === "function") {
+                tile.scrollIntoView({ block: "nearest", inline: "nearest" });
+                scrollMemory.board = els.board.scrollTop;
+              }
+            }
+          });
+        });
+      }
+
+      function headers() {
+        return { "x-aglx-design-token": token, "Content-Type": "application/json" };
+      }
+
+      async function loadState() {
+        const res = await fetch("/api/state?token=" + encodeURIComponent(token), { headers: headers() });
+        if (!res.ok) throw new Error("state " + res.status);
+        const data = await res.json();
+        els.project.textContent = data.projectRoot;
+        artifacts = data.artifacts || [];
+        if (selectedId && !artifacts.some((a) => a.id === selectedId)) selectedId = null;
+        if (!selectedId && artifacts.length) selectedId = artifacts[artifacts.length - 1].id;
+        const sel = artifacts.find((a) => a.id === selectedId);
+        if (sel) {
+          selectedSet = sel.set && String(sel.set).trim() ? String(sel.set).trim() : "Ungrouped";
+        } else if (!selectedSet && artifacts.length) {
+          const first = artifacts[0];
+          selectedSet = first.set && String(first.set).trim() ? String(first.set).trim() : "Ungrouped";
+        }
+renderList({ restoreScroll: true });
+        renderStage({ restoreBoardScroll: true });
+        els.status.textContent = "ready";
+      }
+
+      function judgmentLabel(a) {
+        const j = a && a.lastJudgment;
+        if (!j || !j.choice) return "";
+        return String(j.choice);
+      }
+
+      function judgmentBadge(a) {
+        const choice = judgmentLabel(a);
+        if (!choice) return null;
+        const el = document.createElement("span");
+        el.className = "judgment-badge " + choice.replace(/[^a-z0-9_-]/gi, "");
+        el.textContent = choice;
+        if (a.lastJudgment && a.lastJudgment.note) el.title = a.lastJudgment.note;
+        return el;
+      }
+
+      function attribution(a) {
+        const bits = [];
+        if (a.author) bits.push(a.author);
+        if (a.model) bits.push(a.model);
+        if (!bits.length && a.sessionId) bits.push("session " + String(a.sessionId).slice(0, 8));
+        return bits.join(" · ");
+      }
+
+function setKeyOf(a) {
+        return a.set && String(a.set).trim() ? String(a.set).trim() : "Ungrouped";
+      }
+
+      function groupBySet(list) {
+        const groups = new Map();
+        for (const a of list) {
+          const key = setKeyOf(a);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(a);
+        }
+        return groups;
+      }
+
+      /** Top-level sets only (no parent, or parent missing from the board). */
+      function groupedArtifacts() {
+        const ids = new Set(artifacts.map((a) => a.id));
+        const roots = artifacts.filter((a) => {
+          const p = a.parentArtifactId && String(a.parentArtifactId).trim();
+          return !p || !ids.has(p);
+        });
+        return groupBySet(roots);
+      }
+
+      /** Child artifacts keyed by parent variant id → set → items */
+      function childrenByParentId() {
+        const ids = new Set(artifacts.map((a) => a.id));
+        const map = new Map();
+        for (const a of artifacts) {
+          const p = a.parentArtifactId && String(a.parentArtifactId).trim();
+          if (!p || !ids.has(p)) continue;
+          if (!map.has(p)) map.set(p, []);
+          map.get(p).push(a);
+        }
+        const nested = new Map();
+        for (const [pid, list] of map) nested.set(pid, groupBySet(list));
+        return nested;
+      }
+
+      function findArtifact(id) {
+        return artifacts.find((a) => a.id === id);
+      }
+
+      function parentLabel(a) {
+        const p = a.parentArtifactId && findArtifact(a.parentArtifactId);
+        if (!p) return "";
+        const set = setKeyOf(p);
+        return set + " · " + (p.title || p.id);
+      }
+
+function syncBoardSelection(opts) {
+        const pulse = !!(opts && opts.pulse);
+        els.board.querySelectorAll(".tile").forEach((tile) => {
+          const id = tile.dataset.id;
+          tile.classList.toggle("selected", id === selectedId);
+        });
+        const hasActive = !!(selectedSet && String(selectedSet).trim());
+        els.board.classList.toggle("has-active-set", hasActive);
+        els.board.querySelectorAll(".board-set").forEach((section) => {
+          const name = section.dataset.set || "";
+          const active = hasActive && name === selectedSet;
+          section.classList.toggle("is-active", active);
+          const meta = section.querySelector(".set-meta");
+          if (meta) {
+            const base = meta.dataset.baseMeta || meta.textContent.replace(/ · viewing$/, "");
+            meta.dataset.baseMeta = base;
+            meta.textContent = active ? base + " · viewing" : base;
+          }
+if (pulse && active) {
+            section.classList.remove("pulse-attention");
+            // restart animation
+            void section.offsetWidth;
+            section.classList.add("pulse-attention");
+            const clear = () => section.classList.remove("pulse-attention");
+            section.addEventListener("animationend", clear, { once: true });
+            if (typeof section.scrollIntoView === "function") {
+              section.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+            }
+          }
+        });
+      }
+
+function focusArtifact(a) {
+        if (!a) return;
+        // Capture board position before leaving so ← Board lands you back here.
+        if (mode === "board" && els.board) scrollMemory.board = els.board.scrollTop;
+        if (els.list) scrollMemory.list = els.list.scrollTop;
+        selectedId = a.id;
+        selectedSet = setKey(a);
+        mode = "focus";
+        syncModeButtons();
+        renderList({ restoreScroll: true });
+        renderStage();
+      }
+
+function setKey(a) {
+        return setKeyOf(a);
+      }
+
+      function allDeliverableNames() {
+        // Include nested workflow sets so Collapse/Expand all covers the full tree.
+        return Array.from(new Set(artifacts.map((a) => setKeyOf(a))));
+      }
+
+      function syncRailCollapseButtons() {
+        const names = allDeliverableNames();
+        const total = names.length;
+        const collapsed = names.filter((n) => collapsedSets.has(n)).length;
+        if (els.collapseAll) {
+          els.collapseAll.disabled = total === 0 || collapsed === total;
+          els.collapseAll.setAttribute(
+            "aria-pressed",
+            collapsed === total && total > 0 ? "true" : "false",
+          );
+        }
+        if (els.expandAll) {
+          els.expandAll.disabled = total === 0 || collapsed === 0;
+          els.expandAll.setAttribute(
+            "aria-pressed",
+            collapsed === 0 && total > 0 ? "true" : "false",
+          );
+        }
+      }
+
+      function collapseAllDeliverables() {
+        for (const name of allDeliverableNames()) collapsedSets.add(name);
+        renderList({ restoreScroll: true });
+      }
+
+      function expandAllDeliverables() {
+        collapsedSets.clear();
+        renderList({ restoreScroll: true });
+      }
+
+      function isLockedChoice(a) {
+        const c = (judgmentLabel(a) || "").toLowerCase();
+        return c === "pick" || c === "approve" || c === "prefer";
+      }
+
+      function flattenChildMap(follow) {
+        const kids = [];
+        if (!follow) return kids;
+        for (const [, items] of follow) kids.push(...items);
+        return kids;
+      }
+
+      function groupChildrenBySet(kids) {
+        return groupBySet(kids);
+      }
+
+      function selectArtifact(a, opts) {
+        opts = opts || {};
+        if (!a) return;
+        const nextSet = setKeyOf(a);
+        const setChanged = selectedSet !== nextSet;
+        selectedId = a.id;
+        selectedSet = nextSet;
+        if (a.parentArtifactId) expandedFollowups.add(a.parentArtifactId);
+        renderList({ restoreScroll: true });
+        renderStage({
+          restoreBoardScroll: true,
+          pulseSet: opts.pulseSet != null ? opts.pulseSet : setChanged,
+        });
+      }
+
+      function renderPicker(variants, current, onChange) {
+        const wrap = document.createElement("div");
+        wrap.className = "picker";
+        const lab = document.createElement("div");
+        lab.className = "picker-label";
+        const idx = Math.max(0, variants.findIndex((v) => v.id === current.id));
+        lab.innerHTML =
+          "<span>Variant</span><span class=\"pos\">" +
+          (idx + 1) + " / " + variants.length + "</span>";
+        const row = document.createElement("div");
+        row.className = "picker-row";
+        const prev = document.createElement("button");
+        prev.type = "button";
+        prev.className = "nav";
+        prev.textContent = "‹";
+        prev.disabled = idx <= 0;
+        prev.addEventListener("click", () => { if (idx > 0) onChange(variants[idx - 1]); });
+        const sel = document.createElement("select");
+        sel.setAttribute("aria-label", "Choose variant");
+        variants.forEach((v, i) => {
+          const opt = document.createElement("option");
+          opt.value = v.id;
+          opt.textContent =
+            String(i + 1).padStart(2, "0") + " · " + (v.title || v.id) +
+            (isLockedChoice(v) ? " ✓" : "");
+          if (v.id === current.id) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => {
+          const v = variants.find((x) => x.id === sel.value);
+          if (v) onChange(v);
+        });
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "nav";
+        next.textContent = "›";
+        next.disabled = idx >= variants.length - 1;
+        next.addEventListener("click", () => {
+          if (idx < variants.length - 1) onChange(variants[idx + 1]);
+        });
+        row.append(prev, sel, next);
+        wrap.append(lab, row);
+        return wrap;
+      }
+
+      function renderGate(current, kind) {
+        const gate = document.createElement("div");
+        const locked = isLockedChoice(current);
+        gate.className = "gate" + (locked ? " ok" : "");
+        if (kind === "page") {
+          gate.innerHTML = locked
+            ? "<strong>Picked.</strong> Next steps build on this design."
+            : "<strong>Pick a variant</strong> to continue. Use the dropdown, then Pick.";
+        } else {
+          gate.innerHTML = locked
+            ? "<strong>Picked.</strong> This step is settled on your path."
+            : "<strong>Pick a variant</strong> for this step.";
+        }
+        return gate;
+      }
+
+      function renderActions(current) {
+        const row = document.createElement("div");
+        row.className = "page-actions";
+        const focusBtn = document.createElement("button");
+        focusBtn.type = "button";
+        focusBtn.textContent = "Focus";
+        focusBtn.addEventListener("click", () => focusArtifact(current));
+        const pickBtn = document.createElement("button");
+        pickBtn.type = "button";
+        pickBtn.className = "primary";
+        pickBtn.textContent = isLockedChoice(current) ? "Picked ✓" : "Pick";
+        pickBtn.disabled = isLockedChoice(current);
+        pickBtn.addEventListener("click", () => judgeArtifact(current, { choice: "pick" }));
+        const noteBtn = document.createElement("button");
+        noteBtn.type = "button";
+        noteBtn.textContent = "Note";
+        noteBtn.addEventListener("click", () => promptNote(current));
+        const rej = document.createElement("button");
+        rej.type = "button";
+        rej.className = "danger";
+        rej.textContent = "Reject";
+        rej.addEventListener("click", () => judgeArtifact(current, { choice: "reject" }));
+        row.append(focusBtn, noteBtn, rej, pickBtn);
+        return row;
+      }
+
+      function renderList(opts) {
+        const restoreScroll = !opts || opts.restoreScroll !== false;
+        if (restoreScroll) saveScroll();
+        els.list.innerHTML = "";
+        const groups = groupedArtifacts();
+        const childMap = childrenByParentId();
+        if (!groups.size) {
+          syncRailCollapseButtons();
+          if (restoreScroll) restoreListScroll({ preferSelected: false });
+          return;
+        }
+        syncRailCollapseButtons();
+
+        let pageIndex = 0;
+        for (const [setName, variants] of groups) {
+          pageIndex += 1;
+          let current = variants.find((v) => v.id === selectedId) || null;
+          if (!current && selectedId) {
+            const sel = findArtifact(selectedId);
+            if (sel && sel.parentArtifactId) {
+              current = variants.find((v) => v.id === sel.parentArtifactId) || null;
+            }
+          }
+          if (!current) {
+            current = variants.find((v) => isLockedChoice(v)) || variants[0];
+          }
+
+          const selArt = selectedId ? findArtifact(selectedId) : null;
+          const isActive =
+            selectedSet === setName ||
+            variants.some((v) => v.id === selectedId) ||
+            (selArt && variants.some((v) => selArt.parentArtifactId === v.id));
+
+          const stack = document.createElement("section");
+          stack.className = "page-stack" + (isActive ? " active-set" : "");
+
+          const head = document.createElement("div");
+          head.className = "page-stack-head";
+          head.innerHTML =
+            '<div class="page-stack-kicker"><span class="pill">Deliverable ' +
+            pageIndex + "</span></div>";
+          const nameEl = document.createElement("div");
+          nameEl.className = "page-stack-name";
+          nameEl.textContent = setName;
+          head.appendChild(nameEl);
+          head.style.cursor = "pointer";
+          head.addEventListener("click", () => selectArtifact(current, { pulseSet: true }));
+
+          const body = document.createElement("div");
+          body.className = "page-stack-body";
+          body.appendChild(renderPicker(variants, current, (v) => selectArtifact(v, { pulseSet: true })));
+          body.appendChild(renderGate(current, "page"));
+          body.appendChild(renderActions(current));
+
+          // Follow the path: steps nest under the chosen variant of the step
+          // before, any depth (Credentials → Profile → Address).
+          const stepCards = [];
+          const visited = new Set();
+          const walk = (variant, stepNo) => {
+            if (!variant || visited.has(variant.id)) return;
+            visited.add(variant.id);
+            for (const [subName, subVariants] of groupChildrenBySet(
+              flattenChildMap(childMap.get(variant.id)),
+            )) {
+              const subCurrent =
+                subVariants.find((v) => v.id === selectedId) ||
+                subVariants.find((v) => isLockedChoice(v)) ||
+                subVariants[0];
+              const card = document.createElement("div");
+              card.className = "subpage-card";
+              const h4 = document.createElement("h4");
+              h4.textContent = "Step " + stepNo + " · " + subName;
+              if (isLockedChoice(subCurrent)) {
+                const b = document.createElement("span");
+                b.className = "locked-badge";
+                b.textContent = "picked";
+                h4.appendChild(document.createTextNode(" "));
+                h4.appendChild(b);
+              }
+              card.appendChild(h4);
+              card.appendChild(
+                renderPicker(subVariants, subCurrent, (v) => selectArtifact(v, { pulseSet: true })),
+              );
+              card.appendChild(renderGate(subCurrent, "sub"));
+              card.appendChild(renderActions(subCurrent));
+              stepCards.push(card);
+              walk(subCurrent, stepNo + 1);
+            }
+          };
+          walk(current, 2);
+          if (stepCards.length) {
+            const block = document.createElement("div");
+            block.className = "subpage-block";
+            const bt = document.createElement("div");
+            bt.className = "subpage-block-title";
+            bt.textContent =
+              "Next steps" + (isLockedChoice(current) ? " · your path" : " · preview");
+            block.appendChild(bt);
+            for (const c of stepCards) block.appendChild(c);
+            body.appendChild(block);
+          } else if (variants.some((v) => childMap.has(v.id))) {
+            const hint = document.createElement("div");
+            hint.className = "gate";
+            hint.textContent =
+              "Other variants have their own next steps. Switch the dropdown to see each path.";
+            body.appendChild(hint);
+          }
+
+          stack.append(head, body);
+          els.list.appendChild(stack);
+        }
+        if (restoreScroll) restoreListScroll({ preferSelected: true });
+      }
+
+
+function fitPreview(iframe, host) {
+        if (!iframe || !host) return;
+        const w = host.clientWidth || 320;
+        const h = host.clientHeight || 240;
+        const scale = Math.min(w / 1280, h / 800);
+        iframe.style.transform = "scale(" + (scale > 0 ? scale : 0.25) + ")";
+      }
+
+      // Stagger iframe src assignment so the board paints and the server isn't flooded.
+      const previewLoadQueue = [];
+      let previewLoadsInFlight = 0;
+const PREVIEW_LOAD_MAX = 2;
+
+      function pumpPreviewLoads() {
+        while (previewLoadsInFlight < PREVIEW_LOAD_MAX && previewLoadQueue.length) {
+          const iframe = previewLoadQueue.shift();
+          if (!iframe || !iframe.isConnected) continue;
+          const src = iframe.dataset.src;
+          if (!src || iframe.getAttribute("src")) continue;
+          previewLoadsInFlight += 1;
+          const done = () => {
+            previewLoadsInFlight = Math.max(0, previewLoadsInFlight - 1);
+            pumpPreviewLoads();
+          };
+          iframe.addEventListener("load", done, { once: true });
+          iframe.addEventListener("error", done, { once: true });
+          iframe.src = src;
+          delete iframe.dataset.src;
+          // Safety if load never fires
+          setTimeout(done, 8000);
+        }
+      }
+
+      function enqueuePreviewLoad(iframe) {
+        if (!iframe) return;
+        previewLoadQueue.push(iframe);
+        // Start after layout so tile-preview has dimensions for fitPreview
+        requestAnimationFrame(() => requestAnimationFrame(pumpPreviewLoads));
+      }
+
+function renderBoard(opts) {
+        const restoreScroll = !!(opts && opts.restoreScroll);
+        if (restoreScroll) saveScroll();
+        // Drop any pending loads from a previous board DOM (innerHTML wipe disconnects them).
+        previewLoadQueue.length = 0;
+        previewLoadsInFlight = 0;
+        els.board.innerHTML = "";
+        // Ensure board is measurable while we build tiles (IO/layout depended on this).
+        if (mode === "board") els.board.style.display = "block";
+        // Stable order — never promote the selected set to the top (that steals
+        // the cursor from the tile the builder just clicked / is about to dblclick).
+        for (const [setName, items] of groupedArtifacts()) {
+          const section = document.createElement("section");
+          section.className = "board-set" + (selectedSet === setName ? " is-active" : "");
+          section.dataset.set = setName;
+          const h = document.createElement("h2");
+          const label = document.createElement("span");
+          label.textContent = "Deliverable · ";
+          label.style.color = "var(--muted)";
+          label.style.fontWeight = "600";
+          label.style.fontSize = "12px";
+          label.style.letterSpacing = "0.04em";
+          label.style.textTransform = "uppercase";
+          label.style.marginRight = "8px";
+          h.appendChild(label);
+          h.appendChild(document.createTextNode(setName));
+          const meta = document.createElement("span");
+          meta.className = "set-meta";
+          const parentHint = items[0] && parentLabel(items[0]);
+          let baseMeta = items.length + (items.length === 1 ? " variant" : " variants");
+          if (parentHint) baseMeta += " · after " + parentHint;
+          meta.dataset.baseMeta = baseMeta;
+          meta.textContent = selectedSet === setName ? baseMeta + " · viewing" : baseMeta;
+          h.appendChild(meta);
+          section.appendChild(h);
+
+          const grid = document.createElement("div");
+          grid.className = "board-grid";
+          for (const a of items) {
+            const tile = document.createElement("article");
+            tile.dataset.id = a.id;
+            tile.className = "tile" + (a.id === selectedId ? " selected" : "");
+
+            const head = document.createElement("div");
+            head.className = "tile-head";
+            const title = document.createElement("div");
+            title.className = "tile-title";
+            title.style.display = "flex";
+            title.style.alignItems = "center";
+            title.style.gap = "8px";
+            const titleText = document.createElement("span");
+            titleText.style.flex = "1";
+            titleText.style.minWidth = "0";
+            titleText.style.overflow = "hidden";
+            titleText.style.textOverflow = "ellipsis";
+            titleText.style.whiteSpace = "nowrap";
+            titleText.textContent = a.title || a.id;
+            title.appendChild(titleText);
+            const jb = judgmentBadge(a);
+            if (jb) title.appendChild(jb);
+            title.title = attribution(a);
+            if (a.lastJudgment && a.lastJudgment.choice === "pick") tile.classList.add("has-pick");
+            if (a.lastJudgment && a.lastJudgment.choice === "approve") tile.classList.add("has-pick");
+            if (a.lastJudgment && a.lastJudgment.choice === "reject") tile.classList.add("has-reject");
+            const attr = document.createElement("div");
+            attr.style.cssText = "width:100%;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            attr.textContent = attribution(a) || "Variant";
+            head.style.flexDirection = "column";
+            head.style.alignItems = "stretch";
+            head.style.gap = "4px";
+            head.append(title, attr);
+
+            const preview = document.createElement("div");
+            preview.className = "tile-preview";
+            preview.title = "Click to select · Double-click to focus";
+preview.addEventListener("click", () => {
+              if (iframe.dataset.src) enqueuePreviewLoad(iframe);
+              preview.classList.remove("preview-deferred");
+              const nextSet = setKey(a);
+              const setChanged = selectedSet !== nextSet;
+              selectedId = a.id;
+              selectedSet = nextSet;
+              renderList({ restoreScroll: true });
+              renderStage({ restoreBoardScroll: true, pulseSet: setChanged });
+            });
+            preview.addEventListener("dblclick", (ev) => {
+              ev.preventDefault();
+              focusArtifact(a);
+            });
+            tile.addEventListener("dblclick", (ev) => {
+              // Ignore dblclick originating on buttons (Pick / Focus)
+              if (ev.target.closest("button")) return;
+              ev.preventDefault();
+              focusArtifact(a);
+            });
+const iframe = document.createElement("iframe");
+            iframe.title = a.title || a.id;
+            iframe.sandbox = "allow-scripts allow-forms";
+            iframe.loading = "lazy";
+            iframe.dataset.src = "/artifact/" + encodeURIComponent(a.id) + "/view";
+            iframe.addEventListener("load", () => fitPreview(iframe, preview));
+            preview.appendChild(iframe);
+// Only auto-load previews for the active page/set. Other sets stay unloaded
+            // until selected — loading every root iframe at once freezes the tab.
+            const eager =
+              setName === selectedSet ||
+              a.id === selectedId ||
+              (selectedId && a.id === (findArtifact(selectedId) || {}).parentArtifactId);
+            if (eager) enqueuePreviewLoad(iframe);
+            else {
+              preview.classList.add("preview-deferred");
+              preview.title =
+                "Click to load preview · Double-click to focus";
+              const loadOnce = () => {
+                if (!iframe.dataset.src) return;
+                enqueuePreviewLoad(iframe);
+                preview.classList.remove("preview-deferred");
+              };
+              preview.addEventListener(
+                "mouseenter",
+                loadOnce,
+                { once: true },
+              );
+            }
+
+            const actions = document.createElement("div");
+            actions.className = "tile-actions";
+            const focusBtn = document.createElement("button");
+            focusBtn.type = "button";
+            focusBtn.textContent = "Focus";
+            focusBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              focusArtifact(a);
+            });
+            const noteBtn = document.createElement("button");
+            noteBtn.type = "button";
+            noteBtn.textContent = "Note";
+            noteBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              promptNote(a);
+            });
+            const rejectBtn = document.createElement("button");
+            rejectBtn.type = "button";
+            rejectBtn.className = "danger";
+            rejectBtn.textContent = "Reject";
+            rejectBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              judgeArtifact(a, { choice: "reject" });
+            });
+            const grow = document.createElement("span");
+            grow.className = "grow";
+            const pickBtn = document.createElement("button");
+            pickBtn.type = "button";
+            pickBtn.className = "pick";
+            pickBtn.textContent = "Pick";
+            pickBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              judgeArtifact(a, { choice: "pick" });
+            });
+            actions.append(focusBtn, noteBtn, rejectBtn, grow, pickBtn);
+
+            tile.append(head, preview, actions);
+            grid.appendChild(tile);
+          }
+          section.appendChild(grid);
+          els.board.appendChild(section);
+        }
+requestAnimationFrame(() => {
+          els.board.querySelectorAll(".tile-preview iframe").forEach((iframe) => {
+            fitPreview(iframe, iframe.parentElement);
+          });
+          pumpPreviewLoads();
+        });
+        // Catch-all: if anything is still queued after paint, keep pumping
+        setTimeout(pumpPreviewLoads, 50);
+        setTimeout(pumpPreviewLoads, 250);
+        if (restoreScroll) restoreBoardScroll({ preferSelected: true });
+        // Apply active deliverable chrome after DOM exists
+        syncBoardSelection();
+      }
+
+      function renderStage(opts) {
+        const has = artifacts.length > 0;
+        els.empty.style.display = has ? "none" : "block";
+        if (!has) {
+          els.board.style.display = "none";
+          els.frame.style.display = "none";
+          els.frame.removeAttribute("src");
+          els.title.textContent = "No artifact";
+          if (els.focusTarget) els.focusTarget.textContent = "";
+          setActionsEnabled(false);
+          syncModeButtons();
+          return;
+        }
+        const a = artifacts.find((x) => x.id === selectedId) || artifacts[artifacts.length - 1];
+        selectedId = a.id;
+        if (mode === "board") {
+          els.title.textContent =
+            (selectedSet || a.set || "Board") +
+            " · " +
+            ((n) => n + (n === 1 ? " variant" : " variants"))(
+              // count nested sets too, not only top-level ones
+              (groupBySet(artifacts).get(selectedSet || setKey(a)) || [a]).length,
+            );
+          if (els.focusTarget) els.focusTarget.textContent = "";
+        } else {
+          els.title.textContent = a.title || a.id;
+          if (els.focusTarget) {
+            const bits = [attribution(a), a.set].filter(Boolean);
+            let msg = bits.length ? "Judging this variant · " + bits[0] : "Judging this variant";
+            if (a.lastJudgment && a.lastJudgment.choice) msg += " · was " + a.lastJudgment.choice;
+            els.focusTarget.textContent = msg;
+          }
+        }
+        setActionsEnabled(mode === "focus");
+        syncModeButtons();
+if (mode === "board") {
+          els.frame.style.display = "none";
+          els.board.style.display = "block";
+          // Rebuild board only when structure changes; selection updates in place
+          // so tiles do not jump under the cursor.
+const signature = artifacts
+            .map(
+              (a) =>
+                a.id +
+                ":" +
+                (a.updatedAt || "") +
+                ":" +
+                (a.set || "") +
+                ":" +
+                (a.parentArtifactId || ""),
+            )
+            .join("|");
+const forceRestore = !!(opts && opts.restoreBoardScroll);
+          const pulseSet = !!(opts && opts.pulseSet);
+          if (els.board.dataset.sig !== signature || !els.board.childElementCount) {
+            els.board.dataset.sig = signature;
+            renderBoard({ restoreScroll: true });
+            if (pulseSet) syncBoardSelection({ pulse: true });
+          } else {
+            syncBoardSelection({ pulse: pulseSet });
+            if (forceRestore) restoreBoardScroll({ preferSelected: true });
+          }
+        } else {
+          els.board.style.display = "none";
+          els.frame.style.display = "block";
+          const src = "/artifact/" + encodeURIComponent(a.id) + "/view";
+          if (els.frame.getAttribute("src") !== src) els.frame.src = src;
+        }
+      }
+
+      function setActionsEnabled(on) {
+        if (els.approve) els.approve.disabled = !on;
+        if (els.reject) els.reject.disabled = !on;
+        if (els.note) els.note.disabled = !on;
+      }
+
+      function syncModeButtons() {
+        els.modeBoard.classList.toggle("active", mode === "board");
+        els.modeFocus.classList.toggle("active", mode === "focus");
+        document.body.classList.toggle("mode-board", mode === "board");
+        document.body.classList.toggle("mode-focus", mode === "focus");
+      }
+
+      function judgmentMeta(a) {
+        return {
+          set: a.set || null,
+          title: a.title || null,
+          author: a.author || null,
+          model: a.model || null,
+          artifactId: a.id,
+        };
+      }
+
+      async function judgeArtifact(a, payload) {
+        if (!a) return;
+        selectedId = a.id;
+        selectedSet = setKey(a);
+        const sessionId = sessionOverride || a.judgeSessionId || a.sessionId;
+        const body = Object.assign({}, judgmentMeta(a), payload);
+        const res = await fetch("/api/judgment?token=" + encodeURIComponent(token), {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({ sessionId, artifactId: a.id, payload: body }),
+        });
+        if (!res.ok) {
+          els.status.textContent = "judgment failed";
+          return;
+        }
+els.status.textContent = "judgment sent · " + (payload.choice || "ok") + " · " + (a.title || a.id);
+        renderList({ restoreScroll: true });
+        syncBoardSelection();
+      }
+
+      async function judge(payload) {
+        const a = artifacts.find((x) => x.id === selectedId);
+        return judgeArtifact(a, payload);
+      }
+
+      function promptNote(a) {
+        const text = prompt("Note for the agent" + (a && a.title ? " · " + a.title : ""));
+        if (text != null && text !== "") judgeArtifact(a, { choice: "note", text });
+      }
+
+      els.approve.addEventListener("click", () => {
+        const a = artifacts.find((x) => x.id === selectedId);
+        judgeArtifact(a, { choice: "approve" });
+      });
+      els.reject.addEventListener("click", () => {
+        const a = artifacts.find((x) => x.id === selectedId);
+        judgeArtifact(a, { choice: "reject" });
+      });
+      els.note.addEventListener("click", () => {
+        const a = artifacts.find((x) => x.id === selectedId);
+        promptNote(a);
+      });
+els.modeBoard.addEventListener("click", () => {
+        goBoard();
+      });
+      els.modeFocus.addEventListener("click", () => {
+        if (els.board && mode === "board") scrollMemory.board = els.board.scrollTop;
+        if (els.list) scrollMemory.list = els.list.scrollTop;
+        mode = "focus";
+        syncModeButtons();
+        renderStage();
+      });
+      function goBoard() {
+        mode = "board";
+        syncModeButtons();
+        // Keep existing board DOM when possible so scroll/layout stay put.
+        renderStage({ restoreBoardScroll: true });
+        renderList({ restoreScroll: true });
+      }
+if (els.backBoard) els.backBoard.addEventListener("click", goBoard);
+      if (els.collapseAll) els.collapseAll.addEventListener("click", collapseAllDeliverables);
+      if (els.expandAll) els.expandAll.addEventListener("click", expandAllDeliverables);
+      // mark: back-board-handler
+
+      window.addEventListener("message", (ev) => {
+        const data = ev.data;
+        if (!data || data.type !== "aglx-judgment") return;
+        const artifactId = data.artifactId || selectedId;
+        const a = artifacts.find((x) => x.id === artifactId);
+        if (!a) return;
+        selectedId = a.id;
+        selectedSet = setKey(a);
+        judgeArtifact(a, data.payload || {});
+      });
+
+      window.addEventListener("resize", () => {
+        if (mode !== "board") return;
+        els.board.querySelectorAll(".tile-preview iframe").forEach((iframe) => fitPreview(iframe, iframe.parentElement));
+      });
+
+      window.addEventListener("keydown", (ev) => {
+        if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(ev.target.tagName)) return;
+        if (ev.key === "Escape" && mode === "focus") {
+          ev.preventDefault();
+          goBoard();
+          return;
+        }
+        if (ev.key !== "Enter") return;
+        if (ev.target && /BUTTON/i.test(ev.target.tagName)) return;
+        if (mode !== "board" || !selectedId) return;
+        const a = artifacts.find((x) => x.id === selectedId);
+        if (!a) return;
+        ev.preventDefault();
+        focusArtifact(a);
+      });
+      // mark: keydown-focus
+
+      // --- Tab reuse: `aglx-design open` focuses this tab instead of opening another.
+      // Pages can't raise their own tab, so we ask for attention: title flash
+      // while hidden, plus a notification (click → focus) if permitted.
+      const baseTitle = document.title;
+      let flashTimer = null;
+
+      function focusById(id) {
+        if (!id) return;
+        const a = artifacts.find((x) => x.id === id);
+        if (a) focusArtifact(a);
+      }
+
+      function stopFlash() {
+        if (flashTimer) clearInterval(flashTimer);
+        flashTimer = null;
+        document.title = baseTitle;
+      }
+
+      function requestAttention() {
+        if (document.visibilityState === "visible") return;
+        if (!flashTimer) {
+          let on = false;
+          flashTimer = setInterval(() => {
+            on = !on;
+            document.title = on ? "● Agent wants you · " + baseTitle : baseTitle;
+          }, 1000);
+        }
+        if ("Notification" in window && Notification.permission === "granted") {
+          const n = new Notification("AGLX Design", {
+            body: "Your agent is asking for a look.",
+            tag: "aglx-design-focus",
+          });
+          n.onclick = () => { window.focus(); n.close(); };
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") stopFlash();
+      });
+      // Notification permission needs a user gesture in most browsers.
+      window.addEventListener("pointerdown", () => {
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().catch(() => {});
+        }
+      }, { once: true });
+
+      function connectEvents() {
+        const es = new EventSource("/events?token=" + encodeURIComponent(token));
+        es.addEventListener("hello", () => { els.status.textContent = "live"; });
+es.addEventListener("refresh", () => {
+          saveScroll();
+          loadState().catch(() => {});
+        });
+        es.addEventListener("judgment", () => { els.status.textContent = "judgment queued"; });
+        es.addEventListener("focus", (ev) => {
+          let data = {};
+          try { data = JSON.parse(ev.data) || {}; } catch { /* ignore */ }
+          // Artifact may be brand new; reload state before jumping to it.
+          loadState()
+            .catch(() => {})
+            .then(() => {
+              focusById(data.artifactId);
+              requestAttention();
+            });
+        });
+        es.onerror = () => {
+          // EventSource retries on its own; keep UI usable
+          if (els.status.textContent === "live" || els.status.textContent === "ready") {
+            els.status.textContent = "live (sse retry)";
+          }
+        };
+      }
+
+      syncModeButtons();
+      if (!token) {
+        els.status.textContent = "missing token — open via aglx-design open";
+        els.empty.textContent = "Open the canvas URL that includes ?token=… (run: aglx-design open)";
+        els.empty.style.display = "block";
+      } else {
+        loadState()
+          .then(() => focusById(params.get("focus")))
+          .then(connectEvents)
+          .catch((err) => {
+            els.status.textContent = String(err);
+            els.empty.textContent = "Failed to load design state. Is the server running? " + String(err);
+            els.empty.style.display = "block";
+          });
+      }
+    </script>
+  </body>
+</html>

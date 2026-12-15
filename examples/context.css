@@ -1,0 +1,8 @@
+/* Example project design context — copy to <project>/.aglx-design/context.css */
+:root {
+  --agl-bg: #0f1115;
+  --agl-fg: #e8eaed;
+  --agl-accent: #6ee7b7;
+  --agl-muted: #9aa3b2;
+  --agl-font: ui-sans-serif, system-ui, sans-serif;
+}
